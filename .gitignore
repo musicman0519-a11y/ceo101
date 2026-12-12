@@ -1,0 +1,6 @@
+# 디자인 참고용 포스터 원본 (배포에 불필요)
+KakaoTalk_*.png
+# 편집기·OS
+.DS_Store
+Thumbs.db
+.vscode/
