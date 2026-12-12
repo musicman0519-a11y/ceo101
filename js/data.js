@@ -63,7 +63,7 @@ const SPEAKERS = [
     form: '매장 위생 점검 체크리스트',
     benefitType: '경품',
     benefit: '무료 방문견적 · 매장 위생 컨설팅',
-    photo: 'img/speaker-1.jpg'
+    photo: 'img/speaker-1.jpg?v=2'
   },
   {
     id: 2,
@@ -164,7 +164,7 @@ const SPEAKERS = [
     form: '첫 사업주 근로계약서 양식',
     benefitType: '강연 후 상담',
     benefit: '노무 무료 상담',
-    photo: 'img/speaker-4.jpg'
+    photo: 'img/speaker-4.jpg?v=2'
   },
   {
     id: 5,
