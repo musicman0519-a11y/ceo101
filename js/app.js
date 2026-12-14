@@ -60,6 +60,10 @@
     }));
     return [brand, ...sps, ...STORIES];
   }
+  /** 성장이야기 썸네일: stories.js 의 STORY_THUMBS[slug] → { src, alt } (없으면 null) */
+  function thumbOf(slug) {
+    return (typeof STORY_THUMBS !== 'undefined' && STORY_THUMBS[slug]) || null;
+  }
   function sortedStories(list) {
     return [...list].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.date.localeCompare(a.date) || (a.order || 99) - (b.order || 99));
   }
@@ -289,11 +293,13 @@
   function storyCard(story) {
     const sp = speakerById(story.speakerId);
     const navy = story.type === 'brand' || story.speakerId % 2 === 0;
+    const th = thumbOf(story.slug);
     return `
       <a class="card story-card ${story.pinned ? 'story-card-pinned' : ''}" href="#/stories/${story.slug}">
-        <div class="story-thumb ${navy ? 'story-thumb-navy' : ''}" aria-hidden="true">
-          <span class="big">${story.type === 'brand' ? '101' : sp ? sp.num : '·'}</span>
-          <span class="icon-circle">${icon(story.type === 'brand' ? 'users' : sp ? sp.icon : 'file-text')}</span>
+        <div class="story-thumb ${navy ? 'story-thumb-navy' : ''} ${th ? 'story-thumb-photo' : ''}">
+          ${th ? `<img src="${th.src}" alt="${esc(th.alt)}" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('story-thumb-photo');this.remove()">` : ''}
+          <span class="big" aria-hidden="true">${story.type === 'brand' ? '101' : sp ? sp.num : '·'}</span>
+          <span class="icon-circle" aria-hidden="true">${icon(story.type === 'brand' ? 'users' : sp ? sp.icon : 'file-text')}</span>
         </div>
         <div class="body">
           <div class="meta">
@@ -1900,7 +1906,7 @@
             title = `${s.title} | 오너 클래스`;
             const au = speakerById(s.speakerId);
             meta = {
-              title, desc: s.summary, image: au ? siteUrl(au.photo.split('?')[0]) : siteUrl('img/og-image.png'),
+              title, desc: s.summary, image: thumbOf(s.slug) ? siteUrl(thumbOf(s.slug).src.split('?')[0]) : au ? siteUrl(au.photo.split('?')[0]) : siteUrl('img/og-image.png'),
               ld: { '@context': 'https://schema.org', '@type': 'Article', headline: s.title, description: s.summary, datePublished: s.date, author: { '@type': au ? 'Person' : 'Organization', name: au ? au.name : SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, url: siteUrl(`#/stories/${s.slug}`) }
             };
           }

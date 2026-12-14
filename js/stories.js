@@ -131,3 +131,14 @@ const STORY_SECTIONS = [
   { key: 'learned', label: '그래서 알게 된 것' },
   { key: 'why', label: '이 자리에 온 이유' }
 ];
+
+/* ---------------------------------------------------------
+   성장이야기 카드 썸네일 (slug → 사진)
+   - 사진은 img/stories/<slug>.jpg, 1200×675(16:9), 150KB 이하
+   - 출처·라이선스는 docs/이미지-출처.md 에 기록
+   - 항목이 없거나 파일이 없으면 기존 번호 박스로 표시돼요
+   --------------------------------------------------------- */
+const STORY_THUMBS = {
+  // brand:     { src: 'img/stories/brand.jpg',     alt: '작은 테이블에 둘러앉아 이야기 나누는 사람들' },
+  // story5:    { src: 'img/stories/story5.jpg',    alt: '책상 위 영수증과 계산기' },
+};
