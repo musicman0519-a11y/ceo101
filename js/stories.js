@@ -139,6 +139,15 @@ const STORY_SECTIONS = [
    - 항목이 없거나 파일이 없으면 기존 번호 박스로 표시돼요
    --------------------------------------------------------- */
 const STORY_THUMBS = {
-  // brand:     { src: 'img/stories/brand.jpg',     alt: '작은 테이블에 둘러앉아 이야기 나누는 사람들' },
-  // story5:    { src: 'img/stories/story5.jpg',    alt: '책상 위 영수증과 계산기' },
+  brand: { src: 'img/stories/brand.jpg', alt: '사무실 테이블에 둘러앉아 이야기 나누는 사람들' },
+  story5: { src: 'img/stories/story5.jpg', alt: '책상 위 계산기와 영수증, 필기구' },
+  tax: { src: 'img/stories/tax.jpg', alt: '나무 책상 위 노트북과 서류' },
+  story4: { src: 'img/stories/story4.jpg', alt: '계약서에 펜으로 서명하는 손' },
+  labor: { src: 'img/stories/labor.jpg', alt: '카페 카운터에서 악수하는 두 사람' },
+  story3: { src: 'img/stories/story3.jpg', alt: '휴대폰 지도 앱에서 가게 리뷰를 보는 손' },
+  marketing: { src: 'img/stories/marketing.jpg', alt: '화분이 놓인 작은 카페 외관과 간판' },
+  story2: { src: 'img/stories/story2.jpg', alt: '휴대폰으로 테이블 위 음식을 찍는 손' },
+  photo: { src: 'img/stories/photo.jpg', alt: '카메라 화면에 담긴 디저트 제품 사진' },
+  story1: { src: 'img/stories/story1.jpg', alt: '깨끗하게 정리된 식당 주방' },
+  cleaning: { src: 'img/stories/cleaning.jpg', alt: '레몬과 천연 세정제 분무기' },
 };
