@@ -26,7 +26,7 @@ const SITE = {
   // 비워 두면 사이트 안 신청서(브라우저 저장)를 써요.
   // 정원 15명이 찼으면 full 을 true 로 바꿔요. 카드가 "정원 마감 · 대기 신청 접수 중"으로 바뀌고 버튼은 그대로 폼으로 가요.
   // 폼을 아예 닫으려면 구글 폼 설정에서 "응답 받기"를 끄면 돼요.
-  applyForm: { url: 'https://docs.google.com/forms/d/17wlq_xxFmGpnR_lZunsZ8oz4aQ3Pwic7b5MwDYNU-sg/viewform', full: false }
+  applyForm: { url: 'https://docs.google.com/forms/d/e/1FAIpQLSfxGwFvaf9KemZMe7bzm35sMkV6Uo8lC6stswx3UzSIK92rVg/viewform', full: false }
 };
 
 const SPEAKERS = [

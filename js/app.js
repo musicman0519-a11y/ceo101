@@ -60,6 +60,8 @@
     }));
     return [brand, ...sps, ...STORIES];
   }
+  /** 구글 폼의 강사 선택 칸 이름 (폼은 분야명으로 고름, 박종운 = '사진') */
+  const GFORM_FIELD = { 5: '세무', 4: '노무', 3: '마케팅', 2: '사진', 1: '청소' };
   /** 성장이야기 썸네일: stories.js 의 STORY_THUMBS[slug] → { src, alt } (없으면 null) */
   function thumbOf(slug) {
     return (typeof STORY_THUMBS !== 'undefined' && STORY_THUMBS[slug]) || null;
@@ -1255,7 +1257,7 @@
         ${pre ? `
         <div class="form-alert form-alert-info" role="status">
           ${icon('user-check')}
-          <div><b>${esc(pre.name)} 강사 상담을 신청하시려고요?</b>구글 폼의 "상담받을 강사 3명"에서 <b>${esc(pre.name)} (${esc(pre.fieldShort)})</b>을 꼭 골라 주세요.</div>
+          <div><b>${esc(pre.name)} 강사 상담을 신청하시려고요?</b>구글 폼의 "1:1로 만나고 싶은 강사 3명" 질문에서 <strong>${esc(GFORM_FIELD[pre.id] || pre.fieldShort)}</strong>(${esc(pre.name)} 강사)을 1순위로 골라 주세요.</div>
         </div>` : ''}
         <div class="form-foot" style="margin-top:0">
           <a class="btn btn-primary btn-lg" href="${esc(GFORM)}" target="_blank" rel="noopener">${icon('external-link')} 구글 폼에서 ${label}</a>
