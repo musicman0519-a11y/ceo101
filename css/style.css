@@ -372,12 +372,14 @@ a.card:hover { text-decoration: none; border-color: var(--blue); }
   .speaker-scroller { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; overflow: visible; padding: 0; margin: 0; }
   .speaker-scroller > * { flex: none; }
 }
-.speaker-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.speaker-scroller > * { display: flex; }
+.speaker-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; width: 100%; }
 .speaker-card .body { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .speaker-card .field { color: var(--blue); font-weight: 700; font-size: 13px; }
 .speaker-card .name { font-size: 20px; font-weight: 800; color: var(--navy); }
-.speaker-card .title { font-size: 14px; color: var(--muted); }
+.speaker-card .title { font-size: 14px; color: var(--muted); line-height: 1.5; min-height: 3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .speaker-card .quote { font-size: 14px; color: var(--text); margin-top: 8px; }
+.speaker-card .quote p { line-height: 1.5; min-height: 4.5em; }
 .speaker-card .go { margin-top: auto; padding-top: 12px; font-size: 14px; font-weight: 700; color: var(--blue); display: inline-flex; align-items: center; gap: 4px; }
 .speaker-card .go svg { width: 16px; height: 16px; }
 
