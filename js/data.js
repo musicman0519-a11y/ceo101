@@ -8,11 +8,11 @@ const SITE = {
   tagline: '세무 · 노무 · 마케팅 · 콘텐츠 · 청소 전문가 5인 공동 강연',
   // 운영자 문의처. 실제 운영 연락처로 바꿔서 쓰세요.
   contact: {
-    kakaoChannel: '사장학개론',           // 카카오톡 채널 검색어
+    kakaoChannel: '오너 클래스',           // 카카오톡 채널 검색어
     email: 'contact@ceo101.kr',
     hours: '평일 10:00 ~ 18:00 (답변은 하루 안에 드려요)'
   },
-  bank: { name: '카카오뱅크', account: '3333-20-2916673', holder: '사장학개론', amount: 10000 },
+  bank: { name: '카카오뱅크', account: '3333-20-2916673', holder: '오너 클래스', amount: 10000 },
   capacity: 15,          // 회차 정원
   perSpeakerMax: 9,      // 강사별 테이블 상담 최대 인원
   pickCount: 3,          // 신청자가 고르는 강사 수
@@ -510,7 +510,7 @@ const PRIVACY_POLICY = [
     title: '6. 개인정보 보호 책임자',
     items: [
       '오너 클래스 운영팀',
-      '문의: 카카오톡 채널 "사장학개론" 또는 이메일'
+      '문의: 카카오톡 채널 "오너 클래스" 또는 이메일'
     ]
   }
 ];
