@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ownerclass101.com/sitemap.xml
