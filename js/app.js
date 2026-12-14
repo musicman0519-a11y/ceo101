@@ -43,7 +43,65 @@
   }
   function speakerById(id) { return SPEAKERS.find(s => s.id === Number(id)); }
   function eventById(id) { return EVENTS.find(e => e.id === Number(id)); }
-  function storyBySlug(slug) { return STORIES.find(s => s.slug === slug); }
+  function storyOf(id) { return SPEAKER_STORIES.find(st => st.id === Number(id)); }
+  function firstSentence(text) {
+    const m = String(text || '').match(/^.*?[.!?](?=\s|$)/);
+    return m ? m[0] : String(text || '');
+  }
+  /** 성장이야기 전체 목록: 브랜드 스토리(고정) + 강사 이야기 5편 + data.js 의 글 */
+  function allStories() {
+    const brand = {
+      slug: 'brand', type: 'brand', typeLabel: '브랜드 스토리', series: '우리 이야기', speakerId: null, pinned: true,
+      title: BRAND.storyTitle, date: '2026-12-14', summary: BRAND.summary.join(' '), body: BRAND.story
+    };
+    const sps = SPEAKER_STORIES.map(st => ({
+      slug: `story${st.id}`, type: 'speaker', typeLabel: '강사 이야기', series: `${st.field} · ${st.name}`, speakerId: st.id, order: st.order,
+      title: st.quote, date: '2026-12-14', summary: firstSentence(st.struggle), story: st
+    }));
+    return [brand, ...sps, ...STORIES];
+  }
+  function sortedStories(list) {
+    return [...list].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.date.localeCompare(a.date) || (a.order || 99) - (b.order || 99));
+  }
+  function storyBySlug(slug) { return allStories().find(s => s.slug === slug); }
+  /** 강사 이야기 본문 3칸. 값이 null 인 칸은 숨겨요. */
+  function storyBlocks(st) {
+    if (!st) return '';
+    return STORY_SECTIONS.map(sec => {
+      const v = st[sec.key];
+      if (!v) return '';
+      let inner = '';
+      if (typeof v === 'string') inner = `<p>${esc(v)}</p>`;
+      else if (Array.isArray(v)) inner = v.map(t => `<p>${esc(t)}</p>`).join('');
+      else inner = `<p>${esc(v.text)}</p>${v.list && v.list.length ? `<ol>${v.list.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}`;
+      return `<section class="story-block"><h3>${esc(sec.label)}</h3>${inner}</section>`;
+    }).join('');
+  }
+  function quoteBlock(text, cls = '') {
+    return `<blockquote class="quote ${cls}"><p>“${esc(text)}”</p></blockquote>`;
+  }
+  /** 페이지별 og 태그 */
+  function setMeta(m) {
+    const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.setAttribute('content', v); };
+    set('ogTitle', m.title); set('twTitle', m.title);
+    set('ogDesc', m.desc); set('twDesc', m.desc); set('metaDesc', m.desc);
+    set('ogImage', m.image); set('twImage', m.image);
+    set('ogUrl', siteUrl(location.hash));
+    const ld = document.getElementById('ldJson');
+    if (ld) ld.textContent = JSON.stringify(m.ld || { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: siteUrl('') });
+  }
+  function initReveal(root) {
+    const els = $$('.reveal', root);
+    if (!els.length) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    els.forEach(e => io.observe(e));
+    // 안전장치: 관찰이 늦거나 실패해도 2초 뒤에는 전부 보이게
+    setTimeout(() => els.forEach(e => { if (!e.classList.contains('in')) { e.classList.add('in'); io.unobserve(e); } }), 2000);
+  }
   function storyType(key) { return STORY_TYPES.find(t => t.key === key); }
   function noticeBySlug(slug) { return NOTICES.find(n => n.slug === slug); }
   /** 고정 글 먼저, 그다음 최신순 */
@@ -222,7 +280,7 @@
           <span class="field">${sp.num} ${esc(sp.field)}</span>
           <span class="name">${esc(sp.name)}</span>
           <span class="title">${esc(sp.title)}</span>
-          <p class="quote">“${esc(sp.quote)}”</p>
+          ${quoteBlock(storyOf(sp.id).quote, 'quote-sm')}
           <span class="go">강사 소개 ${icon('arrow-right')}</span>
         </div>
       </a>`;
@@ -230,12 +288,12 @@
 
   function storyCard(story) {
     const sp = speakerById(story.speakerId);
-    const navy = story.speakerId % 2 === 0;
+    const navy = story.type === 'brand' || story.speakerId % 2 === 0;
     return `
-      <a class="card story-card" href="#/stories/${story.slug}">
+      <a class="card story-card ${story.pinned ? 'story-card-pinned' : ''}" href="#/stories/${story.slug}">
         <div class="story-thumb ${navy ? 'story-thumb-navy' : ''}" aria-hidden="true">
-          <span class="big">${sp ? sp.num : '·'}</span>
-          <span class="icon-circle">${icon(sp ? sp.icon : 'file-text')}</span>
+          <span class="big">${story.type === 'brand' ? '101' : sp ? sp.num : '·'}</span>
+          <span class="icon-circle">${icon(story.type === 'brand' ? 'users' : sp ? sp.icon : 'file-text')}</span>
         </div>
         <div class="body">
           <div class="meta">
@@ -244,7 +302,7 @@
           </div>
           <h3>${esc(story.title)}</h3>
           <p class="summary">${esc(story.summary)}</p>
-          <span class="by">${sp ? `${esc(sp.name)} · ${esc(sp.field)}` : '오너 클래스'}</span>
+          <span class="by">${sp ? `${esc(sp.name)} · ${esc(sp.fieldShort)}` : '오너 클래스 운영진'}</span>
         </div>
       </a>`;
   }
@@ -315,20 +373,16 @@
     const ev = EVENTS[0];
     const counts = await getCounts(ev.id);
     const status = eventStatus(ev, counts);
-    const latest = [...STORIES].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+    const latest = sortedStories(allStories()).slice(0, 3);
     const flow = [
-      { n: '01', icon: 'store', title: '오픈 준비', desc: '위생 기준과 첫 사진을 미리 갖춰요', who: ['청소', '사진'] },
+      { n: '01', icon: 'store', title: '오픈 준비', desc: '위생 기준과 첫 사진을 미리 갖춰요', who: ['청소', '콘텐츠'] },
       { n: '02', icon: 'users', title: '첫 손님', desc: '플레이스와 SNS로 찾아오게 해요', who: ['마케팅'] },
       { n: '03', icon: 'user-plus', title: '첫 직원', desc: '계약서와 수당을 알고 뽑아요', who: ['노무'] },
       { n: '04', icon: 'file-check', title: '첫 신고', desc: '사업자등록부터 부가세까지 날짜를 챙겨요', who: ['세무'] }
     ];
-    const topics = [
-      { sp: SPEAKERS[0], desc: '매장 위생 점검 체크리스트' },
-      { sp: SPEAKERS[1], desc: '스마트폰 촬영 가이드' },
-      { sp: SPEAKERS[2], desc: '플레이스 세팅 체크리스트' },
-      { sp: SPEAKERS[3], desc: '첫 사업주 근로계약서 양식' },
-      { sp: SPEAKERS[4], desc: '창업 첫해 세무 일정표' }
-    ];
+    const formOf = { 5: '창업 첫해 세무 일정표', 4: '첫 사업주 근로계약서 양식', 3: '플레이스 세팅 체크리스트', 2: '스마트폰 촬영 가이드', 1: '매장 위생 점검 체크리스트' };
+    const topics = SPEAKERS.map(sp => ({ sp, desc: formOf[sp.id] }));
+    const sloganLines = BRAND.mainSlogan.split(/(?<=\.)\s+/);
 
     return `
       <section class="hero" aria-labelledby="heroTitle">
@@ -356,6 +410,19 @@
               <span class="s2">오너 클래스<br>1회</span>
               <span class="s3">${esc(ev.dateShort)}</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section home-story" aria-labelledby="sloganTitle">
+        <div class="container home-story-inner">
+          <div>
+            <span class="eyebrow">우리 이야기</span>
+            <h2 class="home-slogan" id="sloganTitle">${sloganLines.map(l => esc(l)).join('<br>')}</h2>
+          </div>
+          <div>
+            <p class="home-summary">${BRAND.summary.map(l => `<span>${esc(l)}</span>`).join('')}</p>
+            <a class="btn btn-outline" href="#/about/what">우리 이야기 보기 ${icon('arrow-right')}</a>
           </div>
         </div>
       </section>
@@ -524,30 +591,61 @@
         </div>
       </div>
 
-      <section class="section" id="what" aria-labelledby="whatTitle">
-        <div class="container about-intro">
-          <div class="section-head">
-            <span class="eyebrow">오너 클래스란</span>
-            <h2 class="section-title" id="whatTitle">사장님이 되면 바로 부딪히는 5가지를 <span class="text-blue">현업 전문가에게</span></h2>
+      <section class="section story-hero" id="what" aria-labelledby="whatTitle">
+        <div class="container">
+          <span class="eyebrow">오너 클래스란</span>
+          <h2 class="story-title" id="whatTitle">${esc(BRAND.storyTitle)}</h2>
+          <p class="story-lead reveal">${esc(BRAND.story[0])}</p>
+          <ul class="scene-icons reveal" aria-label="오픈 전에 한꺼번에 몰려오는 일">
+            ${BRAND.scenes.map(sc => `<li><span class="icon-circle icon-circle-white">${icon(sc.icon)}</span><span>${esc(sc.label)}</span></li>`).join('')}
+          </ul>
+        </div>
+      </section>
+
+      <section class="section section-surface" aria-labelledby="weTitle">
+        <div class="container">
+          <h2 class="story-h2 reveal" id="weTitle">${esc(BRAND.story[1])}</h2>
+          <p class="story-p reveal">${esc(BRAND.story[2])}</p>
+          <div class="story-speakers reveal" role="list">
+            ${SPEAKERS.map(sp => { const st = storyOf(sp.id); return `
+              <a class="card story-sp" href="#/speakers/${sp.id}" role="listitem">
+                ${photoBox(sp)}
+                <span class="body">
+                  <span class="field">${sp.num} ${esc(sp.fieldShort)}</span>
+                  <span class="name">${esc(sp.name)}</span>
+                  <span class="line">${esc(firstSentence(st.struggle))}</span>
+                </span>
+              </a>`; }).join('')}
           </div>
-          <p class="lead">오너 클래스는 청소 · 사진 · 마케팅 · 노무 · 세무 현업 전문가 5인이 오픈 준비부터 첫 손님, 첫 직원, 첫 신고까지 실제 사례로 알려 드리는 창업 강연이에요. 창업 책에는 안 나오지만 가게를 열면 첫 달 안에 전부 마주치는 일들이에요.</p>
-          <p class="lead">강연은 짧게, 상담은 길게 해요. 강사 한 명이 10분씩 핵심만 이야기하고, 나머지 시간은 신청할 때 고른 강사 3명과 15분씩 테이블에서 직접 이야기해요. 그래서 정원을 15명 내외로 작게 잡았어요.</p>
-          <div class="value-grid">
-            <div class="card card-light value">
-              <span class="icon-circle icon-circle-white">${icon('clock')}</span>
-              <h3>강연 55분, 상담 45분</h3>
-              <p>듣기만 하고 끝나는 강연이 아니에요. 내 가게 이야기를 전문가와 직접 나눠요.</p>
-            </div>
-            <div class="card card-light value">
-              <span class="icon-circle icon-circle-white">${icon('clipboard-list')}</span>
-              <h3>바로 쓰는 A4 양식 5종</h3>
-              <p>체크리스트, 촬영 가이드, 근로계약서, 세무 일정표를 참석자 전원에게 드려요.</p>
-            </div>
-            <div class="card card-light value">
-              <span class="icon-circle icon-circle-white">${icon('users')}</span>
-              <h3>15명 내외 소규모</h3>
-              <p>테이블당 3명 내외라 질문이 묻히지 않아요. 참가비 1만 원은 노쇼 방지용이에요.</p>
-            </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container story-narrow">
+          ${quoteBlock(BRAND.story[3], 'quote-big reveal')}
+          <p class="story-p reveal">${esc(BRAND.story[4])}</p>
+          <p class="story-p reveal">${esc(BRAND.story[5])}</p>
+        </div>
+      </section>
+
+      <section class="section band-criteria" aria-labelledby="critTitle">
+        <div class="container">
+          <h2 id="critTitle">정답 말고, 기준을 드립니다</h2>
+          <p class="reveal">${esc(BRAND.story[6])}</p>
+          <ul class="criteria reveal" aria-label="운영 기준">
+            <li><b>강연 10분</b><span>× 5</span></li>
+            <li><b>테이블 상담 15분</b><span>× 3</span></li>
+            <li><b>양식</b><span>5종</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container story-narrow">
+          <p class="story-p reveal">${esc(BRAND.story[7])}</p>
+          <p class="story-end reveal">${esc(BRAND.story[8])}</p>
+          <div class="actions reveal" style="justify-content:center">
+            <a class="btn btn-primary btn-lg" href="#/apply/${ev.id}/form">1회 신청하기</a>
           </div>
         </div>
       </section>
@@ -566,7 +664,7 @@
                 <div>
                   <span class="field">${sp.num} ${esc(sp.field)}</span>
                   <div class="name">${esc(sp.name)}<small>${esc(sp.title)}</small></div>
-                  <p class="quote">“${esc(sp.quote)}”</p>
+                  ${quoteBlock(storyOf(sp.id).quote, 'quote-sm')}
                   <ul>${sp.career.slice(0, 3).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
                 </div>
                 <a class="go" href="#/speakers/${sp.id}" aria-label="${esc(sp.name)} 강사 상세">강사 상세 ${icon('arrow-right')}</a>
@@ -618,14 +716,14 @@
   async function pageSpeaker(id) {
     const sp = speakerById(id);
     if (!sp) return pageNotFound();
+    const st = storyOf(sp.id);
     const ev = EVENTS[0];
     const counts = await getCounts(ev.id);
     const column = STORIES.find(s => s.speakerId === sp.id && s.type === 'column');
     const idx = SPEAKERS.indexOf(sp);
     const prev = SPEAKERS[(idx - 1 + SPEAKERS.length) % SPEAKERS.length];
     const next = SPEAKERS[(idx + 1) % SPEAKERS.length];
-    const bySp = counts.bySpeaker[sp.id] || 0;
-    const spLeft = Math.max(0, SITE.perSpeakerMax - bySp);
+    const lecture = st ? st.lecture : { title: sp.topic, form: sp.form, benefit: sp.benefit };
     return `
       <section class="sp-hero" aria-labelledby="spName">
         <div class="shape" aria-hidden="true"></div>
@@ -642,59 +740,66 @@
             <span class="field"><span class="circ" aria-hidden="true">${idx + 1}</span>${esc(sp.field)}</span>
             <h1 id="spName">${esc(sp.name)}</h1>
             <p class="title">${esc(sp.title)}</p>
-            <p class="quote">“${esc(sp.quote)}”</p>
+            ${st ? quoteBlock(st.quote, 'quote-hero') : ''}
           </div>
         </div>
       </section>
       <div class="sp-band">
         <div class="container row">
-          <div><span class="lbl">이번 강연</span><span class="big">${esc(sp.topic)}</span></div>
-          <div><span class="pill">${esc(sp.benefitType)}</span><span>${esc(sp.benefit)}</span></div>
-          <div><span class="pill">제공 양식</span><span>${esc(sp.form)}</span></div>
+          <div><span class="lbl">이번 강연</span><span class="big">${esc(lecture.title)}</span></div>
+          <div><span class="pill">제공 양식</span><span>${esc(lecture.form)}</span></div>
         </div>
       </div>
 
       <div class="container sp-body">
-        <div class="span-2">
-          <div class="stat-grid">
-            ${sp.stats.map(s => `<div class="card stat"><div class="v">${esc(s.value)}</div><div class="l">${esc(s.label)}</div></div>`).join('')}
-          </div>
-        </div>
-        <section aria-labelledby="spIntro">
-          <h2 class="block-title" id="spIntro">강사 소개</h2>
-          <p style="font-size:17px;line-height:1.8">${esc(sp.intro)}</p>
-          <h3 class="block-title mt-32" style="font-size:18px">이번 강연에서 다뤄요</h3>
-          <ol class="outline-list">
-            ${sp.outline.map((o, i) => `<li><span class="n" aria-hidden="true">${i + 1}</span><span>${esc(o)}</span></li>`).join('')}
-          </ol>
-        </section>
-        <section aria-labelledby="spCareer">
-          <h2 class="block-title" id="spCareer">주요 경력</h2>
-          <ul class="career-list">${sp.career.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-          <h3 class="block-title mt-32" style="font-size:18px">전문 분야</h3>
-          <ul class="tag-list">${sp.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        </section>
-        <section class="span-2" aria-labelledby="spBenefit">
-          <h2 class="block-title" id="spBenefit">참석하면 받는 것</h2>
-          <div class="grid grid-3">
+        ${st ? `
+        <section class="span-2" aria-labelledby="spStory">
+          <h2 class="block-title" id="spStory">${esc(sp.name)} 강사의 이야기</h2>
+          <div class="sp-story-grid">${storyBlocks(st)}</div>
+        </section>` : ''}
+
+        <section class="span-2" aria-labelledby="spLecture">
+          <h2 class="block-title" id="spLecture">이번 강연에서 드릴 것</h2>
+          <div class="grid grid-3 sp-boxes">
+            <div class="card card-light">
+              <span class="icon-circle icon-circle-white">${icon('mic')}</span>
+              <h3>이번 강연</h3>
+              <p>${esc(lecture.title)}</p>
+            </div>
             <div class="card card-light">
               <span class="icon-circle icon-circle-white">${icon('clipboard-list')}</span>
-              <h3 class="mt-16" style="font-size:17px">제공 양식 (참석자 전원)</h3>
-              <p class="mt-8">${esc(sp.form)}</p>
+              <h3>제공 양식 (참석자 전원)</h3>
+              <p>${esc(lecture.form)}</p>
             </div>
             <div class="card card-light">
               <span class="icon-circle icon-circle-white">${icon('gift')}</span>
-              <h3 class="mt-16" style="font-size:17px">${esc(sp.benefitType)}</h3>
-              <p class="mt-8">${esc(sp.benefit)}</p>
-            </div>
-            <div class="card card-light">
-              <span class="icon-circle icon-circle-white">${icon('message-circle')}</span>
-              <h3 class="mt-16" style="font-size:17px">테이블 상담 15분</h3>
-              <p class="mt-8">신청서에서 ${esc(sp.name)} 강사를 고르면 15분 동안 직접 질문할 수 있어요.</p>
-              <p class="mt-8 text-muted" style="font-size:14px">${spLeft > 0 ? `상담 자리 ${spLeft}석 남음 (정원 ${SITE.perSpeakerMax}명)` : `상담 정원 ${SITE.perSpeakerMax}명이 모두 찼어요`}</p>
+              <h3>경품 · 상담</h3>
+              <p>${esc(lecture.benefit)}</p>
             </div>
           </div>
         </section>
+
+        <section aria-labelledby="spIntro">
+          <h2 class="block-title" id="spIntro">강사 소개</h2>
+          <p style="font-size:17px;line-height:1.8">${esc(sp.intro)}</p>
+          <div class="stat-grid mt-24">
+            ${sp.stats.map(s => `<div class="card stat"><div class="v">${esc(s.value)}</div><div class="l">${esc(s.label)}</div></div>`).join('')}
+          </div>
+        </section>
+        <section aria-labelledby="spOutline">
+          <h2 class="block-title" id="spOutline">강연에서 다뤄요</h2>
+          <ol class="outline-list">
+            ${sp.outline.map((o, i) => `<li><span class="n" aria-hidden="true">${i + 1}</span><span>${esc(o)}</span></li>`).join('')}
+          </ol>
+          <details class="accordion mt-24">
+            <summary>주요 경력 ${icon('chevron-down', 'chev')}</summary>
+            <div class="inner">
+              <ul class="career-list">${sp.career.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+              <ul class="tag-list mt-16">${sp.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+            </div>
+          </details>
+        </section>
+
         ${column ? `
         <section class="span-2" aria-labelledby="spColumn">
           <h2 class="block-title" id="spColumn">미리 보는 강연</h2>
@@ -708,8 +813,13 @@
             <span class="btn btn-outline btn-sm">글 읽기 ${icon('arrow-right')}</span>
           </a>
         </section>` : ''}
-        <div class="span-2">
-          ${ctaBand(ev, counts, `${sp.name} 강사와 테이블에서 만나요`, `${ev.dateText} ${ev.timeText} · 참가비 ${ev.feeText} · 신청할 때 상담받을 강사 3명을 골라요`)}
+
+        <div class="span-2 cta-band">
+          <div>
+            <h3>${esc(sp.name)} 강사와 테이블에서 만나요</h3>
+            <p>${esc(ev.dateText)} ${esc(ev.timeText)} · 참가비 ${esc(ev.feeText)} · 신청할 때 상담받을 강사 3명을 골라요</p>
+          </div>
+          <a class="btn btn-white btn-lg" href="#/apply/${ev.id}/form?speaker=${sp.id}">이 강사님께 상담 신청하기</a>
         </div>
         <nav class="span-2 sp-nav" aria-label="다른 강사 보기">
           <a href="#/speakers/${prev.id}">${icon('chevron-left')} ${esc(prev.name)} · ${esc(prev.fieldShort)}</a>
@@ -766,7 +876,7 @@
           ${statusBadge(status, 'badge-lg')}
           <h1 id="evTitle">${esc(ev.title)}</h1>
           <p class="sub">${esc(ev.subtitle)}</p>
-          <p class="audience">${esc(ev.audience)} · 청소 · 사진 · 마케팅 · 노무 · 세무 전문가 5인 공동 강연</p>
+          <p class="audience">${esc(ev.audience)} · 세무 · 노무 · 마케팅 · 콘텐츠 · 청소 전문가 5인 공동 강연</p>
           <div class="summary-grid" role="list" aria-label="강연 요약">
             <div class="summary-box" role="listitem"><div class="k">${icon('calendar')}일시</div><div class="v">${esc(ev.dateText)}</div><div class="d">${esc(ev.timeText)}</div></div>
             <div class="summary-box" role="listitem"><div class="k">${icon('map-pin')}장소</div><div class="v">${esc(ev.place)}</div><div class="d">1월 5일 확정 · 문자 안내</div></div>
@@ -779,6 +889,14 @@
 
       <div class="container detail-layout">
         <div class="detail-main">
+          <section aria-labelledby="t0" class="why-section">
+            <h2 class="block-title" id="t0">왜 이 강연인가</h2>
+            <div class="card card-light why-card">
+              <p class="why-lines">${BRAND.summary.map(l => `<span>${esc(l)}</span>`).join('')}</p>
+              <a class="btn btn-outline btn-sm" href="#/about/what">우리 이야기 보기 ${icon('arrow-right')}</a>
+            </div>
+          </section>
+
           <section aria-labelledby="t1">
             <h2 class="block-title" id="t1"><span class="idx" aria-hidden="true">01</span>시간표</h2>
             <table class="timetable">
@@ -892,15 +1010,16 @@
   }
 
   /* ---------- 페이지: 신청서 ---------- */
-  async function pageApplyForm(id) {
+  async function pageApplyForm(id, preSpeaker) {
     const ev = eventById(id);
     if (!ev) return pageNotFound();
     const counts = await getCounts(ev.id);
     const status = eventStatus(ev, counts);
     const closed = status === 'closed';
     const waitlist = status === 'full';
+    const pre = speakerById(preSpeaker);
 
-    if (USE_GFORM && !closed) return pageApplyGform(ev, status);
+    if (USE_GFORM && !closed) return pageApplyGform(ev, status, pre);
 
     if (closed) {
       return `
@@ -922,7 +1041,7 @@
       const left = Math.max(0, SITE.perSpeakerMax - n);
       return `
         <label class="choice">
-          <input type="checkbox" name="speakers" value="${sp.id}" ${full ? 'disabled' : ''} aria-describedby="spState${sp.id}">
+          <input type="checkbox" name="speakers" value="${sp.id}" ${full ? 'disabled' : ''} ${pre && pre.id === sp.id && !full ? 'checked' : ''} aria-describedby="spState${sp.id}">
           <span class="box">
             <span class="avatar photo photo-round" aria-hidden="true"><span class="ph">${icon(sp.icon)}</span><img src="${sp.photo}" alt="" onerror="this.remove()"></span>
             <span class="info">
@@ -1097,7 +1216,7 @@
   }
 
   /* ---------- 페이지: 구글 폼 접수 안내 (SITE.applyForm.url 이 있을 때) ---------- */
-  function pageApplyGform(ev, status) {
+  function pageApplyGform(ev, status, pre) {
     const waitlist = status === 'full';
     const bank = SITE.bank;
     const label = waitlist ? '대기 신청하기' : '신청서 작성하기';
@@ -1127,6 +1246,11 @@
           <div><b>선착순 ${ev.capacity}명 · 입금 순으로 확정돼요</b>강사 테이블 상담은 강사별 ${SITE.perSpeakerMax}명까지예요. 신청서를 낸 순서로 배정해요.</div>
         </div>`}
 
+        ${pre ? `
+        <div class="form-alert form-alert-info" role="status">
+          ${icon('user-check')}
+          <div><b>${esc(pre.name)} 강사 상담을 신청하시려고요?</b>구글 폼의 "상담받을 강사 3명"에서 <b>${esc(pre.name)} (${esc(pre.fieldShort)})</b>을 꼭 골라 주세요.</div>
+        </div>` : ''}
         <div class="form-foot" style="margin-top:0">
           <a class="btn btn-primary btn-lg" href="${esc(GFORM)}" target="_blank" rel="noopener">${icon('external-link')} 구글 폼에서 ${label}</a>
           <p class="note">새 탭에서 구글 폼이 열려요. 열리지 않으면 아래 버튼으로 주소를 복사해 브라우저에 붙여 넣어 주세요.</p>
@@ -1385,6 +1509,14 @@
           <a class="btn btn-primary" href="#/">메인으로 돌아가기</a>
         </div>
 
+        <section class="read-next" aria-labelledby="readNext">
+          <h2 id="readNext">강연 전에 읽어 보세요</h2>
+          <p class="text-muted">${rec && rec.speakers && rec.speakers.length ? '고르신 강사들이 사장이 되며 넘어졌던 이야기예요.' : '강사들이 사장이 되며 넘어졌던 이야기예요.'}</p>
+          <div class="grid grid-3">
+            ${(rec && rec.speakers && rec.speakers.length ? rec.speakers : SPEAKERS.slice(0, 3).map(s => s.id)).slice(0, 3).map(sid => storyCard(storyBySlug(`story${sid}`))).join('')}
+          </div>
+        </section>
+
         ${rec ? `
         <div class="card done-summary">
           <h2 style="font-size:18px;margin-bottom:14px">신청 내용</h2>
@@ -1407,7 +1539,7 @@
   /* ---------- 페이지: 성장이야기 ---------- */
   async function pageStories(typeKey) {
     const type = STORY_TYPES.some(t => t.key === typeKey) ? typeKey : 'all';
-    const list = [...STORIES].filter(s => type === 'all' || s.type === type).sort((a, b) => b.date.localeCompare(a.date));
+    const list = sortedStories(allStories().filter(s => type === 'all' || s.type === type));
     const emptyMsg = {
       review: { h: '행사 후기는 1회가 끝난 뒤 올라와요', p: '2027년 1월 7일 강연이 끝나면 현장 사진과 참석자 이야기를 정리해서 올릴게요.' },
       interview: { h: '사장님 인터뷰를 준비하고 있어요', p: '1회 참석 사장님 중 희망하는 분을 찾아가 오픈 뒤 이야기를 들을 예정이에요.' }
@@ -1417,7 +1549,7 @@
         <div class="page-head">
           ${breadcrumb([{ label: '홈', href: '#/' }, { label: '성장이야기' }])}
           <h1 class="page-title">성장이야기</h1>
-          <p class="page-desc">강사 칼럼, 행사 후기, 사장님 인터뷰를 모아요. 지금은 강사 5인이 미리 들려주는 강연 이야기를 읽을 수 있어요.</p>
+          <p class="page-desc">우리가 왜 모였는지, 강사 5인이 사장이 되며 어디서 넘어졌는지, 그리고 강연 이야기를 모아요.</p>
           <nav class="tabs" aria-label="글 유형">
             ${STORY_TYPES.map(t => `<a class="tab" href="#/stories${t.key === 'all' ? '' : `/type/${t.key}`}" ${t.key === type ? 'aria-current="true"' : ''}>${esc(t.label)}</a>`).join('')}
           </nav>
@@ -1439,7 +1571,8 @@
     const ev = EVENTS[0];
     const counts = await getCounts(ev.id);
     const status = eventStatus(ev, counts);
-    const others = STORIES.filter(s => s.slug !== slug).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+    const others = sortedStories(allStories().filter(s => s.slug !== slug)).slice(0, 3);
+    const st = story.story || null;
     return `
       <div class="container">
         <article class="article">
@@ -1456,18 +1589,21 @@
           ${sp ? `
           <div class="article-band">
             <span class="icon-circle">${icon(sp.icon)}</span>
-            <p><b>${sp.num} ${esc(sp.field)} 강연 · ${esc(sp.topic)}</b><br><span class="text-muted" style="font-size:14px">참석자 전원 제공 양식: ${esc(sp.form)}</span></p>
+            <p><b>${sp.num} ${esc(sp.fieldShort)} 강연 · ${esc(sp.topic)}</b><br><span class="text-muted" style="font-size:14px">참석자 전원 제공 양식: ${esc(sp.form)}</span></p>
           </div>` : ''}
+          ${story.type === 'brand' ? `<p class="article-slogan">${BRAND.summary.map(l => `<span>${esc(l)}</span>`).join('')}</p>` : ''}
+          ${st ? `<div class="article-body"><div class="sp-story-grid sp-story-grid-1">${storyBlocks(st)}</div></div>` : `
           <div class="article-body">
             ${story.body.map(p => `<p>${esc(p)}</p>`).join('')}
-          </div>
+          </div>`}
+          ${story.type === 'brand' ? `<div class="actions" style="justify-content:center;margin-top:8px"><a class="btn btn-outline" href="#/about/what">소개 페이지에서 읽기 ${icon('arrow-right')}</a></div>` : ''}
           ${sp ? `
           <div class="card author-card">
             ${photoBox(sp)}
             <div>
               <div class="name">${esc(sp.name)}</div>
               <div class="title">${esc(sp.title)}</div>
-              <div class="text-muted mt-8" style="font-size:14px">${sp.num} ${esc(sp.field)} · “${esc(sp.quote)}”</div>
+              <div class="text-muted mt-8" style="font-size:14px">${sp.num} ${esc(sp.fieldShort)} · “${esc(storyOf(sp.id).quote)}”</div>
             </div>
             <a class="btn btn-outline btn-sm go" href="#/speakers/${sp.id}">강사 소개</a>
           </div>` : ''}
@@ -1686,10 +1822,13 @@
 
   function parseHash() {
     const raw = location.hash.replace(/^#/, '');
+    const [pathPart, queryPart] = raw.split('?');
     let parts;
-    if (raw.startsWith('/')) parts = raw.split('?')[0].split('/').filter(Boolean);
-    else parts = raw.split('-').filter(Boolean);
-    return { parts };
+    if (pathPart.startsWith('/')) parts = pathPart.split('/').filter(Boolean);
+    else parts = pathPart.split('-').filter(Boolean);
+    const query = {};
+    try { new URLSearchParams(queryPart || '').forEach((v, k) => { query[k] = v; }); } catch (e) { /* ignore */ }
+    return { parts, query };
   }
   /** 내부 slash 경로("#/apply/1/form")를 현재 호스트에 맞는 해시로 바꿔요. */
   function hashFor(path) {
@@ -1707,7 +1846,7 @@
 
   const TITLES = {
     home: '오너 클래스 | 사장님이 되면 바로 부딪히는 5가지',
-    about: '소개 | 오너 클래스',
+    about: '오너 클래스는 왜 시작했나요? | 오너 클래스',
     apply: '교육신청 | 오너 클래스',
     stories: '성장이야기 | 오너 클래스',
     notices: '공지사항 | 오너 클래스',
@@ -1718,7 +1857,7 @@
   let renderSeq = 0;
   async function render() {
     const seq = ++renderSeq;
-    const { parts } = parseHash();
+    const { parts, query } = parseHash();
     const main = $('#main');
     let html = '';
     let nav = '';
@@ -1726,27 +1865,46 @@
     let hideBar = false;
     let after = null;
     let scrollTo = null;
+    let meta = { title: SHARE.title, desc: SHARE.text, image: siteUrl('img/og-image.png') };
 
     try {
       if (parts.length === 0 || parts[0] === 'home') {
         html = await pageHome(); nav = ''; title = TITLES.home;
       } else if (parts[0] === 'about') {
         html = await pageAbout(); nav = 'about'; title = TITLES.about; scrollTo = parts[1] || null;
+        meta = { title: TITLES.about, desc: BRAND.intro30s, image: siteUrl('img/og-image.png') };
       } else if (parts[0] === 'speakers' && parts[1]) {
         const sp = speakerById(parts[1]);
         html = await pageSpeaker(parts[1]); nav = 'about'; title = sp ? `${sp.name} · ${sp.field} | 오너 클래스` : TITLES.about;
+        if (sp) {
+          const st = storyOf(sp.id);
+          meta = {
+            title, desc: st ? `“${st.quote}” ${firstSentence(st.struggle)}` : sp.intro, image: siteUrl(sp.photo.split('?')[0]),
+            ld: { '@context': 'https://schema.org', '@type': 'Person', name: sp.name, jobTitle: sp.title, worksFor: { '@type': 'Organization', name: SITE.name }, description: st ? `${st.quote} ${firstSentence(st.struggle)}` : sp.intro, image: siteUrl(sp.photo.split('?')[0]), url: siteUrl(`#/speakers/${sp.id}`) }
+          };
+        }
       } else if (parts[0] === 'apply') {
         nav = 'apply'; title = TITLES.apply;
         if (!parts[1]) html = await pageApplyList();
         else if (!parts[2]) { html = await pageEventDetail(parts[1]); title = '오너 클래스 1회 상세 | 오너 클래스'; }
-        else if (parts[2] === 'form') { html = await pageApplyForm(parts[1]); title = '신청서 | 오너 클래스'; hideBar = true; after = bindApplyForm; }
+        else if (parts[2] === 'form') { html = await pageApplyForm(parts[1], query.speaker); title = '신청서 | 오너 클래스'; hideBar = true; after = bindApplyForm; }
         else if (parts[2] === 'done') { html = await pageApplyDone(parts[1], parts[3]); title = '신청 완료 | 오너 클래스'; hideBar = true; }
         else html = pageNotFound();
       } else if (parts[0] === 'stories') {
         nav = 'stories'; title = TITLES.stories;
         if (!parts[1]) html = await pageStories('all');
         else if (parts[1] === 'type') html = await pageStories(parts[2]);
-        else { const s = storyBySlug(parts[1]); html = await pageStoryDetail(parts[1]); if (s) title = `${s.title} | 오너 클래스`; }
+        else {
+          const s = storyBySlug(parts[1]); html = await pageStoryDetail(parts[1]);
+          if (s) {
+            title = `${s.title} | 오너 클래스`;
+            const au = speakerById(s.speakerId);
+            meta = {
+              title, desc: s.summary, image: au ? siteUrl(au.photo.split('?')[0]) : siteUrl('img/og-image.png'),
+              ld: { '@context': 'https://schema.org', '@type': 'Article', headline: s.title, description: s.summary, datePublished: s.date, author: { '@type': au ? 'Person' : 'Organization', name: au ? au.name : SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, url: siteUrl(`#/stories/${s.slug}`) }
+            };
+          }
+        }
       } else if (parts[0] === 'notices') {
         nav = 'notices'; title = TITLES.notices;
         if (!parts[1]) html = pageNotices('all');
@@ -1769,6 +1927,8 @@
     if (seq !== renderSeq) return; // 더 최근 렌더가 있으면 버려요
     main.innerHTML = html;
     document.title = title;
+    setMeta(meta);
+    initReveal(main);
     document.body.dataset.hideBar = hideBar ? 'true' : 'false';
     $$('[data-nav]').forEach(a => {
       if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -1817,7 +1977,7 @@
   /* ---------- 공유 ---------- */
   const SHARE = {
     title: '오너 클래스 1회 | 사장님이 되면 바로 부딪히는 5가지',
-    text: '청소·사진·마케팅·노무·세무 전문가 5인이 오픈 준비부터 첫 신고까지. 2027년 1월 7일(목) 오후 2시, 참가비 1만 원.'
+    text: '세무·노무·마케팅·콘텐츠·청소 전문가 5인이 오픈 준비부터 첫 신고까지. 2027년 1월 7일(목) 오후 2시, 참가비 1만 원.'
   };
   async function share(hash) {
     const url = siteUrl(hash || '#/');
