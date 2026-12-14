@@ -1,5 +1,5 @@
 /* =========================================================
-   사장학개론 앱
+   오너 클래스 앱
    - 해시 라우팅 (#/about, #/apply, #/apply/1, #/apply/1/form, #/stories ...)
    - 화면은 문자열 템플릿으로 그리고, 상호작용은 data-action 으로 묶어요.
    ========================================================= */
@@ -244,7 +244,7 @@
           </div>
           <h3>${esc(story.title)}</h3>
           <p class="summary">${esc(story.summary)}</p>
-          <span class="by">${sp ? `${esc(sp.name)} · ${esc(sp.field)}` : '사장학개론'}</span>
+          <span class="by">${sp ? `${esc(sp.name)} · ${esc(sp.field)}` : '오너 클래스'}</span>
         </div>
       </a>`;
   }
@@ -353,7 +353,7 @@
             <div class="hero-ring"></div>
             <div class="stamp">
               <span class="s1">참가비 1만 원</span>
-              <span class="s2">사장학개론<br>1회</span>
+              <span class="s2">오너 클래스<br>1회</span>
               <span class="s3">${esc(ev.dateShort)}</span>
             </div>
           </div>
@@ -514,10 +514,10 @@
       <div class="container">
         <div class="page-head">
           ${breadcrumb([{ label: '홈', href: '#/' }, { label: '소개' }])}
-          <h1 class="page-title">사장학개론 소개</h1>
+          <h1 class="page-title">오너 클래스 소개</h1>
           <p class="page-desc">예비 · 초기 창업 사장님이 오픈 준비부터 첫 신고까지 미리 배우는 오프라인 강연이에요.</p>
           <nav class="anchor-nav" aria-label="소개 페이지 안 이동">
-            <a class="tab" href="#/about/what">사장학개론이란</a>
+            <a class="tab" href="#/about/what">오너 클래스란</a>
             <a class="tab" href="#/about/speakers">강사진 5인</a>
             <a class="tab" href="#/about/how">운영 방식</a>
           </nav>
@@ -527,10 +527,10 @@
       <section class="section" id="what" aria-labelledby="whatTitle">
         <div class="container about-intro">
           <div class="section-head">
-            <span class="eyebrow">사장학개론이란</span>
+            <span class="eyebrow">오너 클래스란</span>
             <h2 class="section-title" id="whatTitle">사장님이 되면 바로 부딪히는 5가지를 <span class="text-blue">현업 전문가에게</span></h2>
           </div>
-          <p class="lead">사장학개론은 청소 · 사진 · 마케팅 · 노무 · 세무 현업 전문가 5인이 오픈 준비부터 첫 손님, 첫 직원, 첫 신고까지 실제 사례로 알려 드리는 창업 강연이에요. 창업 책에는 안 나오지만 가게를 열면 첫 달 안에 전부 마주치는 일들이에요.</p>
+          <p class="lead">오너 클래스는 청소 · 사진 · 마케팅 · 노무 · 세무 현업 전문가 5인이 오픈 준비부터 첫 손님, 첫 직원, 첫 신고까지 실제 사례로 알려 드리는 창업 강연이에요. 창업 책에는 안 나오지만 가게를 열면 첫 달 안에 전부 마주치는 일들이에요.</p>
           <p class="lead">강연은 짧게, 상담은 길게 해요. 강사 한 명이 10분씩 핵심만 이야기하고, 나머지 시간은 신청할 때 고른 강사 3명과 15분씩 테이블에서 직접 이야기해요. 그래서 정원을 15명 내외로 작게 잡았어요.</p>
           <div class="value-grid">
             <div class="card card-light value">
@@ -608,7 +608,7 @@
             </div>
           </div>
           <div class="mt-40">
-            ${ctaBand(ev, counts, '사장학개론 1회에 함께하세요', `${ev.dateText} ${ev.timeText} · 참가비 ${ev.feeText} · 신청 마감 ${ev.deadlineText}`)}
+            ${ctaBand(ev, counts, '오너 클래스 1회에 함께하세요', `${ev.dateText} ${ev.timeText} · 참가비 ${ev.feeText} · 신청 마감 ${ev.deadlineText}`)}
           </div>
         </div>
       </section>`;
@@ -633,7 +633,7 @@
         <div class="container sp-hero-inner">
           <div>
             <div class="top mb-16">
-              <span class="badge badge-open">사장학개론 1회 · 강사 소개</span>
+              <span class="badge badge-open">오너 클래스 1회 · 강사 소개</span>
               <span class="when">${esc(ev.dateShort)} 오후 2시</span>
             </div>
             ${photoBox(sp)}
@@ -782,7 +782,7 @@
           <section aria-labelledby="t1">
             <h2 class="block-title" id="t1"><span class="idx" aria-hidden="true">01</span>시간표</h2>
             <table class="timetable">
-              <caption class="sr-only">사장학개론 1회 시간표</caption>
+              <caption class="sr-only">오너 클래스 1회 시간표</caption>
               <thead><tr><th scope="col">시간</th><th scope="col">내용</th></tr></thead>
               <tbody>
                 ${ev.schedule.map(s => `
@@ -1472,7 +1472,7 @@
             <a class="btn btn-outline btn-sm go" href="#/speakers/${sp.id}">강사 소개</a>
           </div>` : ''}
           <div class="card card-navy article-cta">
-            <h3>${sp ? `${esc(sp.name)} 강사를 테이블에서 만나요` : '사장학개론 1회에서 만나요'}</h3>
+            <h3>${sp ? `${esc(sp.name)} 강사를 테이블에서 만나요` : '오너 클래스 1회에서 만나요'}</h3>
             <p>${esc(ev.dateText)} ${esc(ev.timeText)} · ${esc(ev.place)} · 참가비 ${esc(ev.feeText)}</p>
             ${status === 'closed'
               ? `<a class="btn btn-white btn-lg" href="#/apply">다음 회차 알림 받기</a>`
@@ -1547,7 +1547,7 @@
             </div>
             <h1 class="article-title">${esc(n.title)}</h1>
             <div class="article-meta">
-              <span><b class="text-navy">사장학개론 운영팀</b></span>
+              <span><b class="text-navy">오너 클래스 운영팀</b></span>
               <span>${fmtDate(n.date)}</span>
             </div>
           </header>
@@ -1563,7 +1563,7 @@
             ${next ? `<a class="next" href="#/notices/${next.slug}"><span class="k">다음 글 ${icon('chevron-right')}</span><span class="v">${esc(next.title)}</span></a>` : ''}
           </nav>
           <div class="card card-navy article-cta">
-            <h3>사장학개론 1회에서 만나요</h3>
+            <h3>오너 클래스 1회에서 만나요</h3>
             <p>${esc(ev.dateText)} ${esc(ev.timeText)} · ${esc(ev.place)} · 참가비 ${esc(ev.feeText)}</p>
             ${status === 'closed'
               ? `<a class="btn btn-white btn-lg" href="#/apply">다음 회차 알림 받기</a>`
@@ -1580,7 +1580,7 @@
         <div class="page-head">
           ${breadcrumb([{ label: '홈', href: '#/' }, { label: '개인정보처리방침' }])}
           <h1 class="page-title">개인정보처리방침</h1>
-          <p class="lead">사장학개론은 강연 신청과 운영에 꼭 필요한 정보만 받고, 그 목적에만 써요. 시행일 2026년 12월 12일.</p>
+          <p class="lead">오너 클래스는 강연 신청과 운영에 꼭 필요한 정보만 받고, 그 목적에만 써요. 시행일 2026년 12월 12일.</p>
         </div>
         ${PRIVACY_POLICY.map(p => `
           <section class="policy-section">
@@ -1706,13 +1706,13 @@
   }
 
   const TITLES = {
-    home: '사장학개론 | 사장님이 되면 바로 부딪히는 5가지',
-    about: '소개 | 사장학개론',
-    apply: '교육신청 | 사장학개론',
-    stories: '성장이야기 | 사장학개론',
-    notices: '공지사항 | 사장학개론',
-    privacy: '개인정보처리방침 | 사장학개론',
-    refund: '환불 규정 | 사장학개론'
+    home: '오너 클래스 | 사장님이 되면 바로 부딪히는 5가지',
+    about: '소개 | 오너 클래스',
+    apply: '교육신청 | 오너 클래스',
+    stories: '성장이야기 | 오너 클래스',
+    notices: '공지사항 | 오너 클래스',
+    privacy: '개인정보처리방침 | 오너 클래스',
+    refund: '환불 규정 | 오너 클래스'
   };
 
   let renderSeq = 0;
@@ -1734,32 +1734,32 @@
         html = await pageAbout(); nav = 'about'; title = TITLES.about; scrollTo = parts[1] || null;
       } else if (parts[0] === 'speakers' && parts[1]) {
         const sp = speakerById(parts[1]);
-        html = await pageSpeaker(parts[1]); nav = 'about'; title = sp ? `${sp.name} · ${sp.field} | 사장학개론` : TITLES.about;
+        html = await pageSpeaker(parts[1]); nav = 'about'; title = sp ? `${sp.name} · ${sp.field} | 오너 클래스` : TITLES.about;
       } else if (parts[0] === 'apply') {
         nav = 'apply'; title = TITLES.apply;
         if (!parts[1]) html = await pageApplyList();
-        else if (!parts[2]) { html = await pageEventDetail(parts[1]); title = '사장학개론 1회 상세 | 사장학개론'; }
-        else if (parts[2] === 'form') { html = await pageApplyForm(parts[1]); title = '신청서 | 사장학개론'; hideBar = true; after = bindApplyForm; }
-        else if (parts[2] === 'done') { html = await pageApplyDone(parts[1], parts[3]); title = '신청 완료 | 사장학개론'; hideBar = true; }
+        else if (!parts[2]) { html = await pageEventDetail(parts[1]); title = '오너 클래스 1회 상세 | 오너 클래스'; }
+        else if (parts[2] === 'form') { html = await pageApplyForm(parts[1]); title = '신청서 | 오너 클래스'; hideBar = true; after = bindApplyForm; }
+        else if (parts[2] === 'done') { html = await pageApplyDone(parts[1], parts[3]); title = '신청 완료 | 오너 클래스'; hideBar = true; }
         else html = pageNotFound();
       } else if (parts[0] === 'stories') {
         nav = 'stories'; title = TITLES.stories;
         if (!parts[1]) html = await pageStories('all');
         else if (parts[1] === 'type') html = await pageStories(parts[2]);
-        else { const s = storyBySlug(parts[1]); html = await pageStoryDetail(parts[1]); if (s) title = `${s.title} | 사장학개론`; }
+        else { const s = storyBySlug(parts[1]); html = await pageStoryDetail(parts[1]); if (s) title = `${s.title} | 오너 클래스`; }
       } else if (parts[0] === 'notices') {
         nav = 'notices'; title = TITLES.notices;
         if (!parts[1]) html = pageNotices('all');
         else if (parts[1] === 'type') html = pageNotices(parts[2]);
-        else { const n = noticeBySlug(parts[1]); html = await pageNoticeDetail(parts[1]); if (n) title = `${n.title} | 사장학개론`; }
+        else { const n = noticeBySlug(parts[1]); html = await pageNoticeDetail(parts[1]); if (n) title = `${n.title} | 오너 클래스`; }
       } else if (parts[0] === 'privacy') {
         html = pagePrivacy(); title = TITLES.privacy;
       } else if (parts[0] === 'refund') {
         html = pageRefund(); title = TITLES.refund;
       } else if (parts[0] === 'admin') {
-        html = await pageAdmin(); title = '신청 데이터 | 사장학개론'; hideBar = true;
+        html = await pageAdmin(); title = '신청 데이터 | 오너 클래스'; hideBar = true;
       } else {
-        html = pageNotFound(); title = '페이지를 찾을 수 없어요 | 사장학개론';
+        html = pageNotFound(); title = '페이지를 찾을 수 없어요 | 오너 클래스';
       }
     } catch (err) {
       console.error(err);
@@ -1816,7 +1816,7 @@
 
   /* ---------- 공유 ---------- */
   const SHARE = {
-    title: '사장학개론 1회 | 사장님이 되면 바로 부딪히는 5가지',
+    title: '오너 클래스 1회 | 사장님이 되면 바로 부딪히는 5가지',
     text: '청소·사진·마케팅·노무·세무 전문가 5인이 오픈 준비부터 첫 신고까지. 2027년 1월 7일(목) 오후 2시, 참가비 1만 원.'
   };
   async function share(hash) {
